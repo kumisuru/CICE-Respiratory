@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>呼吸系統藥理學測驗</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+        
+        .screen {
+            padding: 40px;
+            display: none;
+        }
+        
+        #start-screen {
+            display: block;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #1565c0;
+            margin-bottom: 20px;
+            font-size: 2.2em;
+        }
+        
+        h2 {
+            color: #1976d2;
+            margin-bottom: 15px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            color: #455a64;
+        }
+        
+        .btn {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            background: #1565c0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .timer {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #d32f2f;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .question {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            color: #263238;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #90caf9;
+        }
+        
+        .option.selected {
+            background: #bbdefb;
+            border-color: #64b5f6;
+        }
+        
+        .score-display {
+            font-size: 1.2em;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .progress {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #4caf50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1976d2;
+        }
+        
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .incorrect {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+        
+        .question-number {
+            text-align: center;
+            color: #757575;
+            margin-bottom: 10px;
+        }
+        
+        .final-score {
+            font-size: 3em;
+            color: #1976d2;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .med-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen">
+            <div class="med-icon">💊</div>
+            <h1>呼吸系統藥理學測驗</h1>
+            <p>測試你對呼吸系統疾病和藥物的知識！</p>
+            <p>• 15個隨機問題</p>
+            <p>• 每題60秒時間限制</p>
+            <p>• 選擇最佳答案</p>
+            <p>準備好挑戰了嗎？</p>
+            <button id="start-btn" class="btn">開始測驗</button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="question-number">問題 <span id="current-question">1</span> / <span id="total-questions">15</span></div>
+            <div class="progress">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="timer" id="timer">60</div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback"></div>
+            <button id="next-btn" class="btn" style="display: none;">下一題</button>
+        </div>
+        
+        <!-- End Screen -->
+        <div id="end-screen" class="screen">
+            <div class="med-icon">🏆</div>
+            <h1>測驗完成！</h1>
+            <div class="final-score" id="final-score">0</div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">正確答案</div>
+                    <div class="stat-value" id="correct-answers">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">用時</div>
+                    <div class="stat-value" id="time-taken">0s</div>
+                </div>
+            </div>
+            <p id="performance-message"></p>
+            <button id="restart-btn" class="btn">再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        // Questions pool - 15 questions about respiratory system pharmacology
+        const questions = [
+            {
+                question: "呼吸系統的主要功能是什麼？",
+                options: [
+                    "氣體交換 (為身體帶入氧氣，並排出二氧化碳)",
+                    "過濾血液",
+                    "製造黏液",
+                    "幫助消化"
+                ],
+                correct: 0
+            },
+            {
+                question: "氣體交換主要在人體呼吸系統的哪一部分進行？",
+                options: [
+                    "肺泡 (Alveoli)",
+                    "氣管",
+                    "支氣管",
+                    "鼻腔"
+                ],
+                correct: 0
+            },
+            {
+                question: "上呼吸道感染(URTI)通常是由什麼引起的？",
+                options: [
+                    "病毒",
+                    "細菌",
+                    "真菌",
+                    "過敏原"
+                ],
+                correct: 0
+            },
+            {
+                question: "如果病人主訴乾咳（沒有痰），下列哪種藥物最適合用來緩解症狀？",
+                options: [
+                    "Dextromethorphan",
+                    "Guaifenesin",
+                    "Ambroxol",
+                    "Ammonium Chloride"
+                ],
+                correct: 0
+            },
+            {
+                question: "第一代抗組織胺藥，例如 Chlorpheniramine，最常見的副作用是什麼？",
+                options: [
+                    "昏昏欲睡",
+                    "心跳加速",
+                    "血壓升高",
+                    "食慾大增"
+                ],
+                correct: 0
+            },
+            {
+                question: "噴鼻式通鼻塞藥（如 Oxymetazoline）使用超過一星期可能導致什麼問題？",
+                options: [
+                    "反彈性鼻塞",
+                    "嗅覺永久喪失",
+                    "流鼻血",
+                    "頭痛"
+                ],
+                correct: 0
+            },
+            {
+                question: "一位哮喘患者隨身攜帶一種能迅速舒張氣管的吸入器，這最可能是哪類藥物？",
+                options: [
+                    "短效 Beta-2 受體激動劑 (e.g., Salbutamol)",
+                    "吸入式類固醇 (e.g., Beclomethasone)",
+                    "白三烯受体阻斷劑 (e.g., Montelukast)",
+                    "長效 Beta-2 受體激動劑 (e.g., Salmeterol)"
+                ],
+                correct: 0
+            },
+            {
+                question: "鼻敏感(Allergic Rhinitis)是什麼原因引起的？",
+                options: [
+                    "鼻腔黏膜對外在物質（如塵蟎、花粉）產生過敏反應",
+                    "病毒感染",
+                    "細菌感染",
+                    "營養不良"
+                ],
+                correct: 0
+            },
+            {
+                question: "病人有痰咳，痰很黏稠不易咳出，藥劑師可以建議哪種藥物來幫助化解頑痰？",
+                options: [
+                    "化痰藥 (Mucolytics)，例如 Ambroxol 或 Acetylcysteine",
+                    "止咳藥 (Antitussive)，例如 Codeine",
+                    "止鼻水藥 (Antihistamine)，例如 Loratadine",
+                    "通鼻塞藥 (Decongestant)，例如 Pseudoephedrine"
+                ],
+                correct: 0
+            },
+            {
+                question: "使用吸入式類固醇藥物後，必須要做什麼來減少口腔真菌感染的風險？",
+                options: [
+                    "用後要潄口",
+                    "用前要吃飯",
+                    "用後要深呼吸五次",
+                    "用前要搖晃十分鐘"
+                ],
+                correct: 0
+            },
+            {
+                question: "Paracetamol (Acetaminophen) 的兩個主要功效是什麼？",
+                options: [
+                    "退燒和止痛",
+                    "止咳和化痰",
+                    "消炎和通鼻塞",
+                    "止暈和止嘔"
+                ],
+                correct: 0
+            },
+            {
+                question: "哪種非藥物治療方法有助於舒緩鼻部不適和鼻塞？",
+                options: [
+                    "吸入蒸氣",
+                    "劇烈運動",
+                    "喝咖啡",
+                    "冰敷額頭"
+                ],
+                correct: 0
+            },
+            {
+                question: "哮喘(Asthma)的主要病理特徵是什麼？",
+                options: [
+                    "可逆性的氣管狹窄，由發炎、黏液分泌和氣管肌肉收縮引起",
+                    "肺泡永久性損壞",
+                    "肺部血管破裂",
+                    "胸腔肌肉麻痺"
+                ],
+                correct: 0
+            },
+            {
+                question: "藥劑師提醒病人，服用含有 Codeine 的咳藥水時需要注意什麼？",
+                options: [
+                    "可能導致昏睡和有上癮風險，不應過量服用",
+                    "必須在飯後立即服用",
+                    "會導致血糖升高",
+                    "服用後必須多曬太陽"
+                ],
+                correct: 0
+            },
+            {
+                question: "用於預防和長期控制哮喘病情的藥物，例如吸入式類固醇，應該如何服用？",
+                options: [
+                    "依標籤定時使用，不可隨意增加或減少",
+                    "只在感覺呼吸困難時使用",
+                    "每天不能使用超過一次",
+                    "需要與抗生素一起服用"
+                ],
+                correct: 0
+            }
+        ];
+
+        // Game variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timeLeft = 60;
+        let timer;
+        let startTime;
+        let selectedQuestions = [];
+        let userAnswers = [];
+        
+        // DOM elements
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const timerElement = document.getElementById('timer');
+        const feedbackElement = document.getElementById('feedback');
+        const currentQuestionElement = document.getElementById('current-question');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const progressBar = document.getElementById('progress-bar');
+        const finalScoreElement = document.getElementById('final-score');
+        const correctAnswersElement = document.getElementById('correct-answers');
+        const timeTakenElement = document.getElementById('time-taken');
+        const performanceMessageElement = document.getElementById('performance-message');
+        
+        // Start the game
+        startBtn.addEventListener('click', startGame);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartGame);
+        
+        function startGame() {
+            // Select 15 random questions from the pool
+            selectedQuestions = [...questions].sort(() => 0.5 - Math.random()).slice(0, 15);
+            
+            // Reset game state
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            startTime = new Date();
+            
+            // Show game screen
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            endScreen.style.display = 'none';
+            
+            // Load first question
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            // Reset UI
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            nextBtn.style.display = 'none';
+            
+            // Update progress
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            totalQuestionsElement.textContent = selectedQuestions.length;
+            progressBar.style.width = `${(currentQuestionIndex / selectedQuestions.length) * 100}%`;
+            
+            // Get current question
+            const currentQuestion = selectedQuestions[currentQuestionIndex];
+            questionElement.textContent = currentQuestion.question;
+            
+            // Clear options
+            optionsElement.innerHTML = '';
+            
+            // Create shuffled options
+            const shuffledOptions = [...currentQuestion.options].sort(() => 0.5 - Math.random());
+            const correctAnswerIndex = shuffledOptions.indexOf(currentQuestion.options[currentQuestion.correct]);
+            
+            // Store the correct index for the shuffled options
+            currentQuestion.shuffledCorrect = correctAnswerIndex;
+            
+            // Add options to DOM
+            shuffledOptions.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectOption(index, correctAnswerIndex));
+                optionsElement.appendChild(optionElement);
+            });
+            
+            // Start timer
+            timeLeft = 60;
+            timerElement.textContent = timeLeft;
+            clearInterval(timer);
+            timer = setInterval(updateTimer, 1000);
+        }
+        
+        function updateTimer() {
+            timeLeft--;
+            timerElement.textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                timeUp();
+            }
+        }
+        
+        function timeUp() {
+            // Disable options
+            const optionElements = document.querySelectorAll('.option');
+            optionElements.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Show feedback
+            feedbackElement.textContent = '時間到！';
+            feedbackElement.className = 'feedback incorrect';
+            
+            // Store answer as incorrect
+            userAnswers.push({
+                question: selectedQuestions[currentQuestionIndex].question,
+                userAnswer: null,
+                correctAnswer: selectedQuestions[currentQuestionIndex].options[selectedQuestions[currentQuestionIndex].correct],
+                isCorrect: false
+            });
+            
+            // Show next button
+            nextBtn.style.display = 'block';
+        }
+        
+        function selectOption(selectedIndex, correctIndex) {
+            // Stop timer
+            clearInterval(timer);
+            
+            // Disable options
+            const optionElements = document.querySelectorAll('.option');
+            optionElements.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Mark selected option
+            optionElements[selectedIndex].classList.add('selected');
+            
+            // Check if answer is correct
+            const isCorrect = selectedIndex === correctIndex;
+            
+            // Update score
+            if (isCorrect) {
+                score++;
+                feedbackElement.textContent = '正確！';
+                feedbackElement.className = 'feedback correct';
+            } else {
+                feedbackElement.textContent = `錯誤！正確答案是：${selectedQuestions[currentQuestionIndex].options[selectedQuestions[currentQuestionIndex].correct]}`;
+                feedbackElement.className = 'feedback incorrect';
+                
+                // Highlight correct answer
+                optionElements[correctIndex].style.background = '#c8e6c9';
+                optionElements[correctIndex].style.borderColor = '#4caf50';
+            }
+            
+            // Store user answer
+            userAnswers.push({
+                question: selectedQuestions[currentQuestionIndex].question,
+                userAnswer: optionElements[selectedIndex].textContent,
+                correctAnswer: selectedQuestions[currentQuestionIndex].options[selectedQuestions[currentQuestionIndex].correct],
+                isCorrect: isCorrect
+            });
+            
+            // Show next button
+            nextBtn.style.display = 'block';
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < selectedQuestions.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+        
+        function endGame() {
+            // Calculate time taken
+            const endTime = new Date();
+            const timeTaken = Math.floor((endTime - startTime) / 1000);
+            
+            // Update end screen
+            finalScoreElement.textContent = score;
+            correctAnswersElement.textContent = `${score} / ${selectedQuestions.length}`;
+            timeTakenElement.textContent = `${timeTaken}s`;
+            
+            // Performance message
+            const percentage = (score / selectedQuestions.length) * 100;
+            let message = '';
+            if (percentage >= 90) {
+                message = '太棒了！你是呼吸系統藥理學專家！';
+            } else if (percentage >= 70) {
+                message = '做得很好！你對呼吸系統藥理學有很好的理解。';
+            } else if (percentage >= 50) {
+                message = '不錯的嘗試！繼續學習會變得更好。';
+            } else {
+                message = '繼續努力！複習一下呼吸系統藥理學會有所幫助。';
+            }
+            performanceMessageElement.textContent = message;
+            
+            // Show end screen
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'block';
+        }
+        
+        function restartGame() {
+            // Show start screen
+            startScreen.style.display = 'block';
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
